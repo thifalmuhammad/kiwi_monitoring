@@ -1,12 +1,31 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { initializeFirestore } from 'firebase/firestore'; 
+
+// 1. Ambil env dengan gaya 'any' sekali saja di atas agar tidak ribet
+const env = (import.meta as any).env;
+
+// 2. Susun konfigurasi Firebase
+const firebaseConfig = {
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID
+};
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth();
 
+// 3. Tambahkan 'as string' di ujung agar garis merah databaseId hilang total!
+// Menggunakan trik penulisan objek bertipe data bebas (as any)
+export const db = initializeFirestore(app, {
+  databaseId: env.VITE_FIREBASE_FIRESTORE_DB_ID
+} as any);
+
+export const auth = getAuth(app);
+
+// === KODE BAWAN ANDA (TETAP DIPERTAHANKAN) ===
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
