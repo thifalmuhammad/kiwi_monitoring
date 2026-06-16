@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper to validate document IDs
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation blueprint for KiwiRecord
+    function isValidKiwiRecord(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'sweetness', 'brix'])
+        && data.keys().size() == 4
+        && data.id is int
+        && data.timestamp is string
+        && data.timestamp.size() <= 40
+        && data.sweetness is string
+        && data.sweetness.size() <= 20
+        && (data.sweetness == 'Sangat Asam' || data.sweetness == 'Asam' || data.sweetness == 'Manis' || data.sweetness == 'Sangat Manis')
+        && data.brix is number;
+    }
+
+    // Rules for records collection
+    match /records/{recordId} {
+      allow read: if true;
+      allow create, update: if isValidId(recordId) && isValidKiwiRecord(request.resource.data);
+      allow delete: if true;
+    }
+  }
+}

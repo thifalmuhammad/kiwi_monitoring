@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "KiwiRecord": {
+      "title": "KiwiRecord",
+      "description": "Sistem monitoring kadar kemanisan dan brix buah kiwi",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "ID unik atau nomor sampel pengukuran"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Tanggal dan waktu pengukuran dalam format YYYY-MM-DD HH:MM:SS"
+        },
+        "sweetness": {
+          "type": "string",
+          "enum": [
+            "Sangat Asam",
+            "Asam",
+            "Manis",
+            "Sangat Manis"
+          ],
+          "description": "Kategori kemanisan buah kiwi"
+        },
+        "brix": {
+          "type": "number",
+          "description": "Kandungan gula buah kiwi dalam satuan derajat Brix (Bx)"
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "sweetness",
+        "brix"
+      ]
+    }
+  },
+  "firestore": {
+    "records": {
+      "schema": "KiwiRecord",
+      "description": "Daftar seluruh sampel buah kiwi yang terukur oleh sensor optik"
+    }
+  }
+}
